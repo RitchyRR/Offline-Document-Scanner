@@ -16,14 +16,14 @@
     <path
         android:fillColor="#FFFFFFFF"
         android:pathData="M22,18h2v4c0,1.1 -0.9,2 -2,2h-4v-2h4v-4z" />
-    <!-- Center scan line; the gap leaves room for the document knockout. -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="M0,11h6v2H0zM18,11h6v2h-6z" />
     <!-- Document outline with rounded corners and a clipped top-right corner.
          evenOdd cuts the scan-line-width opening through the document. -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M7,5.5h7.5l2.5,2.5v9c0,0.55 -0.45,1 -1,1H8c-0.55,0 -1,-0.45 -1,-1v-11c0,-0.55 0.45,-1 1,-1z M7,11h10v2H7z" />
+        android:fillType="evenOdd"
+        android:pathData="M6.6,5.2h8.1l2.7,2.7v9.45c0,0.55 -0.45,1 -1,1H7.6c-0.55,0 -1,-0.45 -1,-1V6.2c0,-0.55 0.45,-1 1,-1z M6.6,11h10.8v2H6.6z" />
+    <!-- Center scan line; the gap leaves room for the document knockout. -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M0,11h5.6v2H0zM18.4,11H24v2h-5.6z" />
 </vector>
