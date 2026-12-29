@@ -1,12 +1,14 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
 import 'app_navigation.dart';
 import 'app_theme.dart';
 import 'app_theme_mode.dart';
 
-class DocScannerApp extends StatelessWidget {
+class DocScannerApp extends StatefulWidget {
   const DocScannerApp({
     super.key,
     required this.home,
@@ -15,6 +17,40 @@ class DocScannerApp extends StatelessWidget {
 
   final Widget home;
   final RouteFactory onGenerateRoute;
+
+  @override
+  State<DocScannerApp> createState() => _DocScannerAppState();
+}
+
+class _DocScannerAppState extends State<DocScannerApp> {
+  static const _quickTileChannel = MethodChannel('docscanner/quick_tile');
+
+  @override
+  void initState() {
+    super.initState();
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      _quickTileChannel.setMethodCallHandler(_handleQuickTileCall);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _consumeScanLaunch();
+      });
+    }
+  }
+
+  Future<void> _handleQuickTileCall(MethodCall call) async {
+    if (call.method != 'scanRequested') {
+      throw MissingPluginException('Unknown quick tile method: ${call.method}');
+    }
+    await _consumeScanLaunch();
+  }
+
+  Future<void> _consumeScanLaunch() async {
+    final shouldOpenScanner =
+        await _quickTileChannel.invokeMethod<bool>('consumeScanLaunch') ??
+        false;
+    if (shouldOpenScanner) {
+      navigatorKey.currentState?.pushNamed('/camera');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +80,7 @@ class DocScannerApp extends StatelessWidget {
             navigatorObservers: [routeObserver],
             title: "Offline Document Scanner",
             initialRoute: "/",
-            onGenerateRoute: onGenerateRoute,
+            onGenerateRoute: widget.onGenerateRoute,
             builder: FToastBuilder(),
             theme: _themeData(
               lightTheme,
@@ -56,8 +92,9 @@ class DocScannerApp extends StatelessWidget {
               isDark: true,
             ),
             themeMode: themeMode,
-            home: home,
-            onUnknownRoute: (_) => MaterialPageRoute(builder: (_) => home),
+            home: widget.home,
+            onUnknownRoute: (_) =>
+                MaterialPageRoute(builder: (_) => widget.home),
           ),
         );
       },

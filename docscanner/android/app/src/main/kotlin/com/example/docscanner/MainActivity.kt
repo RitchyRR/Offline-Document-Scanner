@@ -8,9 +8,21 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private var captureVolumeKeys = false
     private lateinit var volumeChannel: MethodChannel
+    private lateinit var quickTileChannel: MethodChannel
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        quickTileChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, QUICK_TILE_CHANNEL)
+        quickTileChannel.setMethodCallHandler { call, result ->
+            if (call.method == "consumeScanLaunch") {
+                val shouldOpenScanner = intent.getBooleanExtra(EXTRA_SCAN_LAUNCH, false)
+                intent.removeExtra(EXTRA_SCAN_LAUNCH)
+                result.success(shouldOpenScanner)
+            } else {
+                result.notImplemented()
+            }
+        }
+
         volumeChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
         volumeChannel.setMethodCallHandler { call, result ->
             if (call.method == "setEnabled") {
@@ -19,6 +31,14 @@ class MainActivity : FlutterActivity() {
             } else {
                 result.notImplemented()
             }
+        }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.getBooleanExtra(EXTRA_SCAN_LAUNCH, false) && ::quickTileChannel.isInitialized) {
+            quickTileChannel.invokeMethod("scanRequested", null)
         }
     }
 
@@ -34,5 +54,7 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         private const val CHANNEL = "docscanner/volume"
+        private const val QUICK_TILE_CHANNEL = "docscanner/quick_tile"
+        const val EXTRA_SCAN_LAUNCH = "com.rrapps.docscanner.EXTRA_SCAN_LAUNCH"
     }
 }
