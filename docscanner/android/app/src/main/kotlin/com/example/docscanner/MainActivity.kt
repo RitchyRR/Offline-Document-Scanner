@@ -15,9 +15,7 @@ class MainActivity : FlutterActivity() {
         quickTileChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, QUICK_TILE_CHANNEL)
         quickTileChannel.setMethodCallHandler { call, result ->
             if (call.method == "consumeScanLaunch") {
-                val shouldOpenScanner = intent.getBooleanExtra(EXTRA_SCAN_LAUNCH, false)
-                intent.removeExtra(EXTRA_SCAN_LAUNCH)
-                result.success(shouldOpenScanner)
+                result.success(consumeScanLaunch())
             } else {
                 result.notImplemented()
             }
@@ -37,9 +35,15 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (intent.getBooleanExtra(EXTRA_SCAN_LAUNCH, false) && ::quickTileChannel.isInitialized) {
+        if (::quickTileChannel.isInitialized && consumeScanLaunch()) {
             quickTileChannel.invokeMethod("scanRequested", null)
         }
+    }
+
+    private fun consumeScanLaunch(): Boolean {
+        val shouldOpenScanner = intent.getBooleanExtra(EXTRA_SCAN_LAUNCH, false)
+        intent.removeExtra(EXTRA_SCAN_LAUNCH)
+        return shouldOpenScanner
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {

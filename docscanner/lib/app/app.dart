@@ -40,16 +40,18 @@ class _DocScannerAppState extends State<DocScannerApp> {
     if (call.method != 'scanRequested') {
       throw MissingPluginException('Unknown quick tile method: ${call.method}');
     }
-    await _consumeScanLaunch();
+    _openScanner();
   }
 
   Future<void> _consumeScanLaunch() async {
     final shouldOpenScanner =
         await _quickTileChannel.invokeMethod<bool>('consumeScanLaunch') ??
         false;
-    if (shouldOpenScanner) {
-      navigatorKey.currentState?.pushNamed('/camera');
-    }
+    if (shouldOpenScanner) _openScanner();
+  }
+
+  void _openScanner() {
+    navigatorKey.currentState?.pushNamed('/camera');
   }
 
   @override

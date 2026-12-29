@@ -7,7 +7,6 @@ import android.service.quicksettings.TileService
 
 class ScanTileService : TileService() {
     override fun onClick() {
-        super.onClick()
         val launchIntent = Intent(this, MainActivity::class.java).apply {
             putExtra(MainActivity.EXTRA_SCAN_LAUNCH, true)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
